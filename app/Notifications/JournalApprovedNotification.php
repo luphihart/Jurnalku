@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Notifications;
+
+use App\Models\Jurnal;
+use Illuminate\Bus\Queueable;
+use Illuminate\Notifications\Notification;
+
+class JournalApprovedNotification extends Notification
+{
+    use Queueable;
+
+    protected Jurnal $jurnal;
+
+    public function __construct(Jurnal $jurnal)
+    {
+        $this->jurnal = $jurnal;
+    }
+
+    public function via(object $notifiable): array
+    {
+        return ['database'];
+    }
+
+    public function toArray(object $notifiable): array
+    {
+        return [
+            'jurnal_id' => $this->jurnal->id,
+            'tanggal' => $this->jurnal->tanggal_kegiatan->format('Y-m-d'),
+            'message' => 'Jurnal kegiatan Anda untuk tanggal ' . $this->jurnal->tanggal_kegiatan->format('d-m-Y') . ' telah disetujui.',
+            'type' => 'jurnal_approved',
+        ];
+    }
+}
